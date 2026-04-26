@@ -1,0 +1,235 @@
+-- KOALA HUB OP FINAL
+-- Main: Fly + Fly Speed + Noclip + WalkSpeed + Infinite Jump
+-- Trolling: Invisible + Teleport Player + Real Fling Player
+-- Key System + Discord + Rayfield UI
+
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Koala Hub - OP",
+    LoadingTitle = "koala op",
+    LoadingSubtitle = "koalazz",
+
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "KoalaHub",
+        FileName = "MainSettings"
+    },
+
+    Discord = {
+        Enabled = true,
+        Invite = "cnbSGyAUh",
+        RememberJoins = true
+    },
+
+    KeySystem = true,
+    KeySettings = {
+        Title = "Koala Key System",
+        Subtitle = "Join Discord For Key",
+        Note = "Enter The Correct Key",
+        FileName = "KoalaKey",
+        SaveKey = true,
+        GrabKeyFromSite = false,
+        Key = {"koala123"}
+    }
+})
+
+-- SERVICES
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local LP = Players.LocalPlayer
+
+-- TABS
+local MainTab = Window:CreateTab("Main", 4483362458)
+local TrollTab = Window:CreateTab("Trolling", 4483362458)
+
+-- VARIABLES
+local WalkSpeedValue = 16
+local FlySpeedValue = 2
+local noclip = false
+local infJump = false
+
+-- WALKSPEED
+MainTab:CreateSlider({
+    Name = "WalkSpeed",
+    Range = {16, 200},
+    Increment = 1,
+    CurrentValue = 16,
+    Callback = function(Value)
+        WalkSpeedValue = Value
+        if LP.Character and LP.Character:FindFirstChild("Humanoid") then
+            LP.Character.Humanoid.WalkSpeed = Value
+        end
+    end,
+})
+
+-- NOCLIP
+MainTab:CreateToggle({
+    Name = "Noclip",
+    CurrentValue = false,
+    Callback = function(Value)
+        noclip = Value
+    end,
+})
+
+RunService.Stepped:Connect(function()
+    if noclip and LP.Character then
+        for _, v in pairs(LP.Character:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- INFINITE JUMP
+MainTab:CreateToggle({
+    Name = "Infinite Jump",
+    CurrentValue = false,
+    Callback = function(Value)
+        infJump = Value
+    end,
+})
+
+UIS.JumpRequest:Connect(function()
+    if infJump and LP.Character and LP.Character:FindFirstChild("Humanoid") then
+        LP.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- FLY SPEED
+MainTab:CreateSlider({
+    Name = "Fly Speed",
+    Range = {1, 10},
+    Increment = 1,
+    CurrentValue = 2,
+    Callback = function(Value)
+        FlySpeedValue = Value
+    end,
+})
+
+-- FLY
+MainTab:CreateButton({
+    Name = "Fly",
+    Callback = function()
+        local chr = LP.Character
+        if not chr or not chr:FindFirstChild("HumanoidRootPart") then return end
+
+        local hrp = chr.HumanoidRootPart
+
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(999999,999999,999999)
+        bv.Velocity = Vector3.new(0,0,0)
+        bv.Parent = hrp
+
+        task.spawn(function()
+            while bv and bv.Parent do
+                task.wait()
+                bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * (FlySpeedValue * 25)
+            end
+        end)
+
+        task.wait(5)
+
+        if bv then
+            bv:Destroy()
+        end
+    end,
+})
+
+-- INVISIBLE
+TrollTab:CreateButton({
+    Name = "Invisible",
+    Callback = function()
+        if LP.Character then
+            for _, v in pairs(LP.Character:GetDescendants()) do
+                if v:IsA("BasePart") and v.Name ~= "HumanoidRootPart" then
+                    v.Transparency = 1
+                end
+            end
+        end
+    end,
+})
+
+-- TELEPORT TO PLAYER
+local tpPlayer = ""
+
+TrollTab:CreateInput({
+    Name = "Teleport To Player",
+    PlaceholderText = "Enter Username",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        tpPlayer = Text
+    end,
+})
+
+TrollTab:CreateButton({
+    Name = "Teleport Player",
+    Callback = function()
+        local target = Players:FindFirstChild(tpPlayer)
+
+        if target
+        and target.Character
+        and target.Character:FindFirstChild("HumanoidRootPart")
+        and LP.Character
+        and LP.Character:FindFirstChild("HumanoidRootPart") then
+
+            LP.Character.HumanoidRootPart.CFrame =
+                target.Character.HumanoidRootPart.CFrame + Vector3.new(0,3,0)
+        end
+    end,
+})
+
+-- REAL FLING PLAYER
+local flingPlayer = ""
+
+TrollTab:CreateInput({
+    Name = "Fling Player",
+    PlaceholderText = "Enter Username",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        flingPlayer = Text
+    end,
+})
+
+TrollTab:CreateButton({
+    Name = "Fling Players",
+    Callback = function()
+        local target = Players:FindFirstChild(flingPlayer)
+        if not target then return end
+        if not target.Character then return end
+        if not target.Character:FindFirstChild("HumanoidRootPart") then return end
+        if not LP.Character then return end
+        if not LP.Character:FindFirstChild("HumanoidRootPart") then return end
+
+        local myHRP = LP.Character.HumanoidRootPart
+        local targetHRP = target.Character.HumanoidRootPart
+        local oldPos = myHRP.CFrame
+
+        myHRP.CFrame = targetHRP.CFrame
+
+        local bav = Instance.new("BodyAngularVelocity")
+        bav.AngularVelocity = Vector3.new(0, 50000, 0)
+        bav.MaxTorque = Vector3.new(999999999,999999999,999999999)
+        bav.P = 999999999
+        bav.Parent = myHRP
+
+        local bv = Instance.new("BodyVelocity")
+        bv.Velocity = Vector3.new(0,0,0)
+        bv.MaxForce = Vector3.new(999999999,999999999,999999999)
+        bv.Parent = myHRP
+
+        for i = 1, 8 do
+            myHRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, 0.5)
+            task.wait(0.05)
+            myHRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, -0.5)
+            task.wait(0.05)
+        end
+
+        bav:Destroy()
+        bv:Destroy()
+
+        myHRP.CFrame = oldPos
+    end,
+})
